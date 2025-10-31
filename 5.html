@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q3 - Travel Booking</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    body{background:#f8fafc}
+    .dest-card{ border-radius:10px; transition:transform .18s ease, box-shadow .18s ease; box-shadow:0 4px 12px rgba(0,0,0,0.06);}
+    .dest-card:hover{ transform: translateY(-6px); box-shadow:0 12px 30px rgba(0,0,0,0.08); }
+    .hero{ background: linear-gradient(90deg, #e6f0ff, #ffffff); border-radius:10px; padding:1.2rem; }
+    .shadow-soft{ box-shadow:0 6px 18px rgba(20,40,80,0.04); }
+  </style>
+</head>
+<body>
+  <div class="container my-4">
+    <div class="hero mb-3 d-flex justify-content-between align-items-center">
+      <div>
+        <h3>Find & Book Your Next Trip</h3>
+        <p class="mb-0 text-muted">Use the form to search destinations and book tickets.</p>
+      </div>
+      <div>
+        <button class="btn btn-primary" id="openSearch">Search</button>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <form id="searchForm" class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Destination (autocomplete)</label>
+          <input list="cities" id="city" class="form-control" placeholder="e.g., Goa, Paris">
+          <datalist id="cities">
+            <option value="Goa"></option><option value="Paris"></option><option value="Bali"></option><option value="New York"></option>
+            <option value="Tokyo"></option><option value="Dubai"></option>
+          </datalist>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Travel Date</label>
+          <input type="date" id="travelDate" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Budget (max ₹)</label>
+          <input type="range" id="budget" min="5000" max="200000" step="500" class="form-range">
+          <small id="budgetVal">₹50000</small>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-success w-100" id="searchBtn" type="button">Search</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="row" id="destinations"></div>
+  </div>
+
+  <script>
+    // sample destination list
+    const destinations = [
+      {id:1, city:'Goa', price:12000, desc:'Beaches and parties', duration:'3 days'},
+      {id:2, city:'Paris', price:120000, desc:'Romantic city of lights', duration:'5 days'},
+      {id:3, city:'Bali', price:45000, desc:'Tropical paradise', duration:'4 days'},
+      {id:4, city:'New York', price:150000, desc:'City that never sleeps', duration:'6 days'},
+      {id:5, city:'Tokyo', price:110000, desc:'Blend of traditional & modern', duration:'5 days'}
+    ];
+
+    $(function(){
+      // show initial cards
+      function showCards(list){
+        $('#destinations').empty();
+        if(!list.length) { $('#destinations').html('<div class="col-12"><div class="alert alert-warning">No destinations found.</div></div>'); return; }
+        list.forEach(d => {
+          const el = $(`
+            <div class="col-md-4">
+              <div class="dest-card p-3 shadow-soft mb-3">
+                <h5>${d.city} <span class="badge bg-light text-dark">₹${d.price}</span></h5>
+                <p class="small text-muted">${d.desc}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <small>${d.duration}</small>
+                  <div>
+                    <button class="btn btn-sm btn-outline-primary details" data-id="${d.id}">Details</button>
+                    <button class="btn btn-sm btn-primary book" data-id="${d.id}">Book</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `);
+          $('#destinations').append(el);
+        });
+      }
+      showCards(destinations);
+
+      // budget range display
+      $('#budget').on('input change', function(){ $('#budgetVal').text('₹' + $(this).val()); }).trigger('change');
+
+      // search functionality + validation
+      $('#searchBtn').on('click', function(){
+        const city = $('#city').val().trim().toLowerCase();
+        const date = $('#travelDate').val();
+        const budget = +$('#budget').val();
+
+        // simple validation
+        if(city === '') {
+          alert('Please enter a destination (type or select).');
+          return;
+        }
+        // dynamic load: filter local dataset
+        const found = destinations.filter(d => d.city.toLowerCase().includes(city) && d.price <= budget);
+        showCards(found);
+        // optionally smooth scroll to results
+        $('html,body').animate({scrollTop: $('#destinations').offset().top - 60}, 500);
+      });
+
+      // jQuery search filtering (live)
+      $('#city').on('input', function(){
+        const q = $(this).val().toLowerCase();
+        const filtered = destinations.filter(d=> d.city.toLowerCase().includes(q));
+        showCards(filtered);
+      });
+
+      // details modal & booking
+      $(document).on('click', '.details', function(){
+        const id = +$(this).data('id');
+        const d = destinations.find(x=>x.id===id);
+        const modal = $(`
+          <div class="modal fade" id="detailModal" tabindex="-1"><div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header"><h5 class="modal-title">${d.city} Details</h5>
+              <button class="btn-close" data-bs-dismiss="modal"></button></div>
+              <div class="modal-body">
+                <p>${d.desc}</p><p><b>Price:</b> ₹${d.price}</p><p><b>Duration:</b> ${d.duration}</p>
+              </div>
+            </div>
+          </div></div>`);
+        $('body').append(modal);
+        const bs = new bootstrap.Modal(modal[0]);
+        bs.show();
+        modal.on('hidden.bs.modal', ()=>modal.remove());
+      });
+
+      $(document).on('click', '.book', function(){
+        const id = +$(this).data('id');
+        const d = destinations.find(x=>x.id===id);
+        const bookModal = $(`
+          <div class="modal fade" id="bookModal" tabindex="-1"><div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header"><h5 class="modal-title">Book: ${d.city}</h5>
+              <button class="btn-close" data-bs-dismiss="modal"></button></div>
+              <div class="modal-body">
+                <form id="bookForm">
+                  <div class="mb-2"><label>Name</label><input class="form-control" id="bname" required></div>
+                  <div class="mb-2"><label>Email</label><input type="email" class="form-control" id="bemail" required></div>
+                  <div class="mb-2"><label>Travel Date</label><input type="date" id="bdate" class="form-control" required></div>
+                  <button class="btn btn-primary" type="submit">Confirm Booking</button>
+                </form>
+              </div>
+            </div>
+          </div></div>`);
+        $('body').append(bookModal);
+        const m = new bootstrap.Modal(bookModal[0]);
+        m.show();
+
+        bookModal.find('#bookForm').on('submit', function(e){
+          e.preventDefault();
+          // basic validation
+          if(!$('#bname').val() || !$('#bemail').val() || !$('#bdate').val()){
+            alert('Please fill all booking fields.');
+            return;
+          }
+          alert('Booking confirmed for ' + d.city + '.');
+          m.hide();
+        });
+
+        bookModal.on('hidden.bs.modal', ()=>bookModal.remove());
+      });
+    });
+  </script>
+</body>
+</html>

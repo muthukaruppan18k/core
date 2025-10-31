@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MuthuKaruppan — Portfolio</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    body {
+      background: #f7fafc;
+      font-family: Arial, sans-serif;
+      padding-top: 60px;
+    }
+    header {
+      background-color: #fff;
+      padding: 1rem 0;
+      border-bottom: 1px solid #ddd;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    header h1 {
+      margin: 0;
+      font-weight: bold;
+      font-size: 1.8rem;
+    }
+    nav a {
+      margin: 0 15px;
+      color: #0d6efd;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .container {
+      max-width: 900px;
+    }
+    section {
+      margin-top: 3rem;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    img.profile-pic {
+      width: 140px;
+      height: 140px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-right: 1.5rem;
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .greeting {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .lead-text {
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+    .project {
+      border-bottom: 1px solid #eee;
+      padding: 1rem 0;
+    }
+    .project:last-child {
+      border-bottom: none;
+    }
+    button {
+      margin-top: 0.5rem;
+    }
+    footer {
+      text-align: center;
+      margin: 3rem 0 1rem;
+      color: #888;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="container d-flex justify-content-between align-items-center">
+    <h1>MuthuKaruppan</h1>
+    <nav>
+      <a href="#about">About Me</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <img src="Muthu.jpg" alt="MuthuKaruppan" class="profile-pic" />
+      <div>
+        <p class="greeting" id="greeting">Hello, I'm MuthuKaruppan.</p>
+        <p class="lead-text">Web Developer building simple and effective web applications.</p>
+      </div>
+    </section>
+
+    <section id="about" tabindex="-1">
+      <h2>About Me</h2>
+      <p>Hello! I'm <strong>MuthuKaruppan</strong>, a web developer passionate about creating clean and responsive websites using HTML, CSS, and JavaScript.</p>
+    </section>
+
+    <section id="projects" tabindex="-1">
+      <h2>Projects</h2>
+      <div class="project">
+        <h3>Portfolio Website</h3>
+        <p>A simple personal portfolio website showcasing my work and skills.</p>
+      </div>
+      <div class="project">
+        <h3>Online Event Portal</h3>
+        <p>A web app for event registration with form validation and preview.</p>
+      </div>
+      <div class="project">
+        <h3>Dashboard App</h3>
+        <p>A web dashboard featuring theme switching and data filtering.</p>
+      </div>
+    </section>
+
+    <section id="contact" tabindex="-1">
+      <h2>Contact</h2>
+      <form id="contactForm">
+        <div class="mb-3">
+          <label for="cname" class="form-label">Your Name</label>
+          <input type="text" id="cname" class="form-control" placeholder="Your name" required />
+        </div>
+        <div class="mb-3">
+          <label for="cemail" class="form-label">Your Email</label>
+          <input type="email" id="cemail" class="form-control" placeholder="Your email" required />
+        </div>
+        <div class="mb-3">
+          <label for="csubject" class="form-label">Subject</label>
+          <input type="text" id="csubject" class="form-control" placeholder="Subject" />
+        </div>
+        <div class="mb-3">
+          <label for="cmessage" class="form-label">Message</label>
+          <textarea id="cmessage" class="form-control" rows="4" placeholder="Message" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p>© 2025 MuthuKaruppan — All rights reserved</p>
+  </footer>
+
+  <script>
+    // Dynamic greeting based on time
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      let greeting = 'Hello';
+      if(hour < 12) greeting = 'Good morning';
+      else if(hour < 18) greeting = 'Good afternoon';
+      else greeting = 'Good evening';
+      document.getElementById('greeting').textContent = `${greeting}, I'm MuthuKaruppan.`;
+    }
+
+    // Contact form simple handler
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('Thanks! Your message has been sent (demo).');
+      this.reset();
+    });
+
+    // Initialize greeting
+    updateGreeting();
+  </script>
+
+  <!-- Bootstrap JS Bundle (optional) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
